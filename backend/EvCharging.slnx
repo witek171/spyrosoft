@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EvCharging.Api/EvCharging.Api.csproj" />
+    <Project Path="src/EvCharging.Core/EvCharging.Core.csproj" />
+    <Project Path="src/EvCharging.Infrastructure/EvCharging.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EvCharging.Api.IntegrationTests/EvCharging.Api.IntegrationTests.csproj" />
+    <Project Path="tests/EvCharging.Core.Tests/EvCharging.Core.Tests.csproj" />
+  </Folder>
+</Solution>

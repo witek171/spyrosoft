@@ -1,0 +1,2 @@
+backend/openapi/openapi.json text eol=lf
+frontend/src/api/schema.ts text eol=lf linguist-generated=true

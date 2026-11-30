@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Serialization;
 using EvCharging.Api.Endpoints;
 using EvCharging.Api.Http;
@@ -15,7 +16,11 @@ builder.Services.AddScoped<ChargingWindowService>();
 builder.Services.AddScoped<ReservationService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -43,7 +48,9 @@ app.MapEnergyEndpoints();
 app.MapChargerEndpoints();
 app.MapReservationEndpoints();
 
-if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
+bool isGeneratingOpenApiDocument = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+
+if (!isGeneratingOpenApiDocument && app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
     await app.Services.MigrateDatabaseAsync();
 }

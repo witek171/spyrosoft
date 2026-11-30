@@ -53,6 +53,10 @@ Nowa migracja: `dotnet ef migrations add <Nazwa> -p src/EvCharging.Infrastructur
 
 Endpointy rezerwacji wymagają nagłówka `X-User-Id` (UUID). Błędy są zwracane jako **RFC 7807 Problem Details** z polem `code` (np. `RESERVATION_SLOT_TAKEN`). Frontend tłumaczy je na komunikaty PL/EN.
 
+### Kontrakt OpenAPI
+
+Specyfikacja jest zapisywana do pliku [`openapi/openapi.json`](openapi/openapi.json) przy każdym buildzie projektu Api (pakiet `Microsoft.Extensions.ApiDescription.Server`), więc nie trzeba uruchamiać aplikacji, żeby ją pobrać. Plik jest w repozytorium, a backend CI sprawdza, czy jest aktualny względem kodu (`git diff --exit-code`). Frontend CI generuje z niego typy TypeScript od nowa i sprawdza, czy frontend się kompiluje. Dodanie endpointu albo pola przechodzi bez zmian we froncie, a zmiana łamiąca kontrakt (usunięcie lub zmiana nazwy pola używanego przez frontend) kończy się czerwonym buildem.
+
 ## Architektura
 
 ```
@@ -82,6 +86,7 @@ Warstwa Core definiuje interfejsy (`IGenerationDataSource`, `IReservationReposit
 - **Odporność na zewnętrzne API:** standardowy resilience handler (retry, timeout, circuit breaker), cache 15 min, a przy awarii API serwowane są ostatnie poprawne dane (do 12 h). Jeśli danych nie ma wcale, zwracane jest `503` z kodem `ENERGY_DATA_UNAVAILABLE`.
 - **Result pattern zamiast wyjątków** dla błędów biznesowych. Wyjątki są tylko dla sytuacji nieoczekiwanych, obsługiwanych globalnie (`GlobalExceptionHandler`).
 - **`TimeProvider`** jest wstrzykiwany wszędzie, gdzie liczy się teraz, więc testy mają deterministyczny czas.
+- **Ścisłe liczby w JSON** (`JsonNumberHandling.Strict`). Domyślnie ASP.NET akceptuje liczby wysłane jako tekst (`"1"`), przez co specyfikacja opisywała każde pole liczbowe jako `integer | string`. Po zmianie API przyjmuje tylko prawdziwe liczby, a wygenerowane typy na froncie to po prostu `number`.
 
 ## Testy: co i dlaczego
 

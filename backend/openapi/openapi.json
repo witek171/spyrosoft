@@ -1,0 +1,731 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "EvCharging.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/energy-mix": {
+      "get": {
+        "tags": [
+          "Energy"
+        ],
+        "summary": "Average GB generation mix and clean energy share for today, tomorrow and the day after.",
+        "operationId": "GetEnergyMix",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyMixResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/energy-mix/intervals": {
+      "get": {
+        "tags": [
+          "Energy"
+        ],
+        "summary": "Half-hourly generation mix for the same three days (for charts).",
+        "operationId": "GetEnergyMixIntervals",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnergyIntervalResponse"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/charging-window": {
+      "get": {
+        "tags": [
+          "Energy"
+        ],
+        "summary": "Cleanest window to charge for the given number of hours (1-6), searched over tomorrow and the day after.",
+        "operationId": "GetChargingWindow",
+        "parameters": [
+          {
+            "name": "durationHours",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargingWindowResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chargers": {
+      "get": {
+        "tags": [
+          "Chargers"
+        ],
+        "summary": "All chargers that can be reserved.",
+        "operationId": "GetChargers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChargerResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chargers/{id}": {
+      "get": {
+        "tags": [
+          "Chargers"
+        ],
+        "summary": "A single charger.",
+        "operationId": "GetCharger",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/schedule": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Booked (active) slots for the calendar, optionally for one charger. Defaults to the next 14 days.",
+        "operationId": "GetReservationSchedule",
+        "parameters": [
+          {
+            "name": "chargerId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "description": "Anonymous user id (UUID) generated by the frontend.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleEntryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "All reservations of the current user (active and cancelled), newest first.",
+        "operationId": "GetMyReservations",
+        "parameters": [
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "description": "Anonymous user id (UUID) generated by the frontend.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Book a charger. Returns 409 when the charger is already booked for part of that time.",
+        "operationId": "CreateReservation",
+        "parameters": [
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "description": "Anonymous user id (UUID) generated by the frontend.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReservationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{id}": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "A reservation of the current user.",
+        "operationId": "GetReservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "description": "Anonymous user id (UUID) generated by the frontend.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Cancel a reservation that has not started yet. The slot becomes available again.",
+        "operationId": "CancelReservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "description": "Anonymous user id (UUID) generated by the frontend.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChargerResponse": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "location",
+          "powerKw",
+          "connectorType"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "powerKw": {
+            "type": "number",
+            "format": "double"
+          },
+          "connectorType": {
+            "type": "string"
+          }
+        }
+      },
+      "ChargingWindowResponse": {
+        "required": [
+          "durationHours",
+          "start",
+          "end",
+          "cleanEnergyPercentage",
+          "searchFrom",
+          "searchTo"
+        ],
+        "type": "object",
+        "properties": {
+          "durationHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cleanEnergyPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "searchFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "searchTo": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateReservationRequest": {
+        "required": [
+          "chargerId",
+          "start",
+          "durationHours"
+        ],
+        "type": "object",
+        "properties": {
+          "chargerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DailyEnergyMixResponse": {
+        "required": [
+          "date",
+          "cleanEnergyPercentage",
+          "mix",
+          "intervalCount",
+          "expectedIntervalCount",
+          "isComplete"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cleanEnergyPercentage": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "mix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FuelShareResponse"
+            }
+          },
+          "intervalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expectedIntervalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isComplete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EnergyIntervalResponse": {
+        "required": [
+          "from",
+          "to",
+          "cleanEnergyPercentage",
+          "mix"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cleanEnergyPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "mix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FuelShareResponse"
+            }
+          }
+        }
+      },
+      "EnergyMixResponse": {
+        "required": [
+          "days",
+          "cleanestDate"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyEnergyMixResponse"
+            }
+          },
+          "cleanestDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "FuelShareResponse": {
+        "required": [
+          "fuel",
+          "percentage",
+          "isClean"
+        ],
+        "type": "object",
+        "properties": {
+          "fuel": {
+            "type": "string"
+          },
+          "percentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "isClean": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReservationResponse": {
+        "required": [
+          "id",
+          "charger",
+          "start",
+          "end",
+          "durationHours",
+          "status",
+          "createdAt",
+          "cancelledAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "charger": {
+            "$ref": "#/components/schemas/ChargerResponse"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ReservationStatus": {
+        "enum": [
+          "Active",
+          "Cancelled"
+        ]
+      },
+      "ScheduleEntryResponse": {
+        "required": [
+          "id",
+          "chargerId",
+          "start",
+          "end",
+          "isMine"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chargerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isMine": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Energy"
+    },
+    {
+      "name": "Chargers"
+    },
+    {
+      "name": "Reservations"
+    }
+  ]
+}
